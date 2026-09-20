@@ -1,0 +1,6 @@
+name,age,salary,city
+Alice,29,50000,Paris
+ Bob ,35,62000,London
+Charlie,41, ,Berlin
+Diana,27,54000,Paris
+Eve, ,48000,London

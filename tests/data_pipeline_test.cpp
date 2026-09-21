@@ -1,6 +1,9 @@
 #include <cassert>
 #include <string>
 
+// Regression test for the core data-processing pipeline.
+// This test validates that the key cleaning, normalization, and aggregation steps
+// operate as expected on a small in-memory dataset.
 import domain;
 import services;
 import io;

@@ -5,11 +5,17 @@ module;
 #include <string>
 #include <vector>
 
+// File and stream abstractions for CSV-based input/output operations.
+// The reader and writer keep the application decoupled from the business logic
+// and make the processing pipeline easy to test and extend.
 export module io;
 
 import domain;
 import utils;
 
+// Reads a CSV file into a Dataset instance.
+// The first row is interpreted as the header and each subsequent row becomes a
+// DataRecord with key/value entries.
 export class CSVReader {
 public:
     static Dataset readFile(const std::string& path) {
@@ -44,6 +50,8 @@ public:
     }
 };
 
+// Writes a Dataset back to CSV format, preserving field order from the first
+// record in the collection.
 export class CSVWriter {
 public:
     static void writeFile(const std::string& path, const Dataset& dataset) {

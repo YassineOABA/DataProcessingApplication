@@ -6,10 +6,17 @@ module;
 #include <string>
 #include <vector>
 
+// Processing pipeline services.
+// This module contains reusable transformations that operate on a Dataset in a
+// consistent, composable manner. Each algorithm models one step of the pipeline:
+// cleaning, normalization, validation, filtering, sorting, and reporting.
 export module services;
 
 import domain;
 
+// Common contract for all pipeline stages.
+// Implementations mutate or inspect a Dataset and expose a descriptive name for
+// logging and diagnostics.
 export class IAlgorithm {
 public:
     virtual ~IAlgorithm() = default;
@@ -17,6 +24,9 @@ public:
     virtual std::string name() const = 0;
 };
 
+// Removes leading and trailing whitespace from all recorded values.
+// This prevents noisy CSV values from polluting downstream validation and
+// aggregation logic.
 export class Cleaner : public IAlgorithm {
 public:
     void process(Dataset& dataset) override {
@@ -39,6 +49,8 @@ public:
     }
 };
 
+// Normalizes selected fields to a consistent textual representation.
+// In this project, city names are lower-cased to ensure stable comparisons.
 export class Normalizer : public IAlgorithm {
 public:
     void process(Dataset& dataset) override {
@@ -63,6 +75,8 @@ public:
     }
 };
 
+// Validates whether required fields exist and are not empty.
+// Validation updates dataset metadata so later stages can inspect data quality.
 export class Validator : public IAlgorithm {
 public:
     explicit Validator(std::vector<std::string> requiredFields = {"name", "age", "salary", "city"})
@@ -94,6 +108,7 @@ private:
     std::vector<std::string> requiredFields_;
 };
 
+// Keeps only the records whose selected field matches a given value.
 export class Filter : public IAlgorithm {
 public:
     explicit Filter(std::string field = "city", std::string value = "paris")
@@ -118,6 +133,9 @@ private:
     std::string value_;
 };
 
+// Sorts the dataset by a selected field, attempting numeric comparison when
+// the field contains a numeric value and defaulting to lexicographic ordering
+// otherwise.
 export class Sorter : public IAlgorithm {
 public:
     explicit Sorter(std::string field = "age")
@@ -143,6 +161,7 @@ private:
     std::string field_;
 };
 
+// Fills empty fields with a default value to preserve dataset consistency.
 export class MissingValueHandler : public IAlgorithm {
 public:
     explicit MissingValueHandler(std::string replacement = "N/A")
@@ -166,6 +185,8 @@ private:
     std::string replacement_;
 };
 
+// Removes repeated records by comparing a signature derived from each record's
+// field values.
 export class DuplicateRemover : public IAlgorithm {
 public:
     void process(Dataset& dataset) override {
@@ -192,6 +213,8 @@ public:
     }
 };
 
+// Computes summary statistics for numeric values such as salary totals, minima,
+// maxima, and average values, then stores them in dataset metadata.
 export class StatisticsCollector : public IAlgorithm {
 public:
     void process(Dataset& dataset) override {
@@ -226,6 +249,8 @@ public:
     }
 };
 
+// Aggregates common summary calculations that are relevant to reporting.
+// This class provides a simple API for total and average record metrics.
 export class Aggregator : public IAlgorithm {
 public:
     void process(Dataset& dataset) override {

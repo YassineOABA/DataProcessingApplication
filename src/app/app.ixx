@@ -6,6 +6,9 @@ module;
 #include <unordered_map>
 #include <vector>
 
+// Application orchestration for the data-processing workflow.
+// This module wires together the input layer, transformation services, and final
+// output generation into a single command-line application.
 export module app;
 
 import domain;
@@ -14,6 +17,7 @@ import services;
 import utils;
 
 namespace {
+// Parses CLI flags used to customize filtering, sorting, and output behavior.
 std::unordered_map<std::string, std::string> parseOptions(int argc, char* argv[]) {
     std::unordered_map<std::string, std::string> options;
     for (int i = 2; i < argc; ++i) {
@@ -34,6 +38,7 @@ std::unordered_map<std::string, std::string> parseOptions(int argc, char* argv[]
 }
 }
 
+// Executes the full data-processing pipeline for a source file.
 export class ProcessRunner {
 public:
     static Dataset runPipeline(const std::string& sourcePath,
@@ -76,6 +81,7 @@ public:
     }
 };
 
+// Application entry-point wrapper that handles command-line invocation.
 export class AppController {
 public:
     int run(int argc, char* argv[]) {

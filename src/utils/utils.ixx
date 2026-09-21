@@ -8,8 +8,13 @@ module;
 #include <unordered_map>
 #include <vector>
 
+// Shared helper utilities used across the application.
+// These types provide string sanitization, configuration handling, and logging
+// without depending on a specific data-processing domain implementation.
 export module utils;
 
+// Utility functions for common string transformations used in CSV parsing and
+// data normalization.
 export class StringUtility {
 public:
     static std::string trim(const std::string& input) {
@@ -49,6 +54,7 @@ public:
     }
 };
 
+// Lightweight configuration container for pipeline options and runtime settings.
 export class ConfigManager {
 public:
     explicit ConfigManager(std::unordered_map<std::string, std::string> values = {})
@@ -67,6 +73,7 @@ private:
     std::unordered_map<std::string, std::string> values_;
 };
 
+// Centralized console logging for informational, warning, and error messages.
 export class Logger {
 public:
     static void logInfo(const std::string& message) {
